@@ -38,8 +38,12 @@ const { userService } = require("../services");
  * @returns {User | {address: String}}
  *
  */
-const getUser = catchAsync(async (req, res) => {
-});
+ const getUser = catchAsync(async (req, res) => { 
+  const user = await userService.getUserById(req.params.userId); 
+  if (!user) { 
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found"); 
+  }
+   res.status(httpStatus.OK).send(user); });
 
 
 module.exports = {

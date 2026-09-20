@@ -12,6 +12,16 @@ const userSchema = mongoose.Schema(
       trim: true,
     },
     email: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      lowercase: true,
+      validate(value) {
+        if (!validator.isEmail(value)) {
+          throw new Error("Invalid email");
+        }
+      },
     },
     password: {
       type: String,
@@ -24,6 +34,9 @@ const userSchema = mongoose.Schema(
       },
     },
     walletMoney: {
+      type: Number,
+      default: config.default_wallet_money,
+      min: 0,
     },
     address: {
       type: String,
@@ -37,15 +50,21 @@ const userSchema = mongoose.Schema(
 );
 
 // TODO: CRIO_TASK_MODULE_UNDERSTANDING_BASICS - Implement the isEmailTaken() static method
+userSchema.statics.isEmailTaken = async function (email) {
+  const user = await this.findOne({ email });
+  return !!user;
+};
 /**
  * Check if email is taken
  * @param {string} email - The user's email
  * @returns {Promise<boolean>}
  */
-userSchema.statics.isEmailTaken = async function (email) {
-};
+// userSchema.statics.isEmailTaken = async function (email) {
+// };
 
+const User = mongoose.model("User", userSchema);
 
+module.exports = { User };
 
 // TODO: CRIO_TASK_MODULE_UNDERSTANDING_BASICS
 /*

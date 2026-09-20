@@ -8,8 +8,9 @@ const { objectId } = require("./custom.validation");
  * - string
  * - valid Mongo id -> Use the helper function in src/validations/custom.validation.js
  */
-const getUser = {
+ const getUser = {
   params: Joi.object().keys({
+    userId: Joi.string().custom(objectId),
   }),
 };
 
