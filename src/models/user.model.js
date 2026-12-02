@@ -1,9 +1,9 @@
+// 
 const mongoose = require("mongoose");
-// NOTE - "validator" external library and not the custom middleware at src/middlewares/validate.js
 const validator = require("validator");
 const config = require("../config/config");
+const bcrypt = require("bcryptjs");
 
-// TODO: CRIO_TASK_MODULE_UNDERSTANDING_BASICS - Complete userSchema, a Mongoose schema for "users" collection
 const userSchema = mongoose.Schema(
   {
     name: {
@@ -43,35 +43,23 @@ const userSchema = mongoose.Schema(
       default: config.default_address,
     },
   },
-  // Create createdAt and updatedAt fields automatically
   {
     timestamps: true,
   }
 );
 
-// TODO: CRIO_TASK_MODULE_UNDERSTANDING_BASICS - Implement the isEmailTaken() static method
+// Check whether email is already registered
 userSchema.statics.isEmailTaken = async function (email) {
   const user = await this.findOne({ email });
   return !!user;
 };
-/**
- * Check if email is taken
- * @param {string} email - The user's email
- * @returns {Promise<boolean>}
- */
-// userSchema.statics.isEmailTaken = async function (email) {
-// };
 
+// Compare entered password with stored hashed password
+userSchema.methods.isPasswordMatch = async function (password) {
+  return bcrypt.compare(password, this.password);
+};
+
+// Create Mongoose model AFTER defining schema methods and statics
 const User = mongoose.model("User", userSchema);
 
 module.exports = { User };
-
-// TODO: CRIO_TASK_MODULE_UNDERSTANDING_BASICS
-/*
- * Create a Mongoose model out of userSchema and export the model as "User"
- * Note: The model should be accessible in a different module when imported like below
- * const User = require("<user.model file path>").User;
- */
-/**
- * @typedef User
- */
