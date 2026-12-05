@@ -135,10 +135,55 @@ const deleteProductFromCart = async (user, productId) => {
 
   return cart;
 };
+const checkout = async (user) => {
+  const cart = await Cart.findOne({ email: user.email });
+
+  if (!cart) {
+    throw new ApiError(
+      httpStatus.NOT_FOUND,
+      "User does not have a cart"
+    );
+  }
+
+  if (cart.cartItems.length === 0) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Cart is empty"
+    );
+  }
+
+  if (!(await user.hasSetNonDefaultAddress())) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "User address is not set"
+    );
+  }
+
+  const total = cart.cartItems.reduce(
+    (sum, item) => sum + item.product.cost * item.quantity,
+    0
+  );
+
+  if (user.walletMoney < total) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Insufficient wallet balance"
+    );
+  }
+
+  user.walletMoney -= total;
+  await user.save();
+
+  cart.cartItems = [];
+  await cart.save();
+
+  return cart;
+};
 
 module.exports = {
   getCartByUser,
   addProductToCart,
   updateProductInCart,
   deleteProductFromCart,
+  checkout,
 };

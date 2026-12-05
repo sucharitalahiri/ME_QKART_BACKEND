@@ -59,6 +59,10 @@ userSchema.methods.isPasswordMatch = async function (password) {
   return bcrypt.compare(password, this.password);
 };
 
+userSchema.methods.hasSetNonDefaultAddress = async function () {
+  return this.address !== config.default_address;
+};
+
 // Create Mongoose model AFTER defining schema methods and statics
 const User = mongoose.model("User", userSchema);
 

@@ -81,9 +81,14 @@ const addProductToCart = catchAsync(async (req, res) => {
   res.status(httpStatus.OK).send(cart);
 });
 
+const checkout = catchAsync(async (req, res) => {
+  await cartService.checkout(req.user);
+  res.status(httpStatus.NO_CONTENT).send();
+});
 
 module.exports = {
   getCart,
   addProductToCart,
   updateProductInCart,
+  checkout,
 };
